@@ -212,7 +212,7 @@ grep -P "(GET|POST).*\b[a-zA-Z0-9]{8,}\.[a-zA-Z]{2,3}\b.*\d{3}" /var/log/proxy.l
 # Quick Reference Card
 
 | Pattern | Meaning | Example |
-
+|---|---|---|
 |^	|Start of line	|^ERROR|
 
 |$	|End of line	|ssh2$|
