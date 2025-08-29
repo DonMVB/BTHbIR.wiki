@@ -215,7 +215,7 @@ grep -P "(GET|POST).*\b[a-zA-Z0-9]{8,}\.[a-zA-Z]{2,3}\b.*\d{3}" /var/log/proxy.l
 |---|---|---|
 |^	|Start of line	|^ERROR|
 |$	|End of line	|ssh2$|
-|\b	||Word boundary	|\broot\b|
+|\b	|Word boundary	|\broot\b|
 |\d	|Digit (with -P)	|\d{1,3}|
 |[0-9]	|Digit (POSIX)	|[0-9]+|
 |\w	|Word char (with -P)	|\w+@\w+
