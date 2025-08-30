@@ -1,3 +1,4 @@
+```
 #!/bin/bash
 # On systemd systems:
 #    systemctl {start|stop|restart|status} nftables
@@ -83,3 +84,4 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
         echo "nftables service enabled for boot"
     fi
 fi
+```
