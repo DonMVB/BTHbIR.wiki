@@ -1,3 +1,10 @@
 Welcome to the BTHbIR wiki!
 
 Here you will find a wide variety of Blue Team focused commands and tutorials.
+
+[[Essential Pattern Matching Tutorial for Grep ‐ Incident Response]]
+
+For Linux containment, there are two exmaple scripts.
+
+1. [[Linux Containment firewall script using nft]]
+2. [[Linux Containment firewall script using iptables]]
