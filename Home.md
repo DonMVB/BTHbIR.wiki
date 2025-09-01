@@ -1,4 +1,4 @@
-Welcome to the BTHbIR wiki!
+# Welcome to the BTHb Incident Response wiki!
 
 Here you will find a wide variety of Blue Team focused commands and tutorials.
 
