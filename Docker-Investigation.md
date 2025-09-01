@@ -63,7 +63,8 @@ docker inspect <container_id> | jq -r '.[0] | "Container: \(.Name)" as $name | .
 for container in $(docker ps -q); do
   echo "Container ID: $container"
  docker inspect $container  | jq -r '.[0] | "Container: \(.Name)" as $name | .NetworkSettings.Ports | to_entries[] | "\($name) - Port \(.key): " + (.value[] | "HostIp=\(.HostIp), HostPort=\(.HostPort)")'
-done```
+done
+```
 
 # Complete summary
 ```
