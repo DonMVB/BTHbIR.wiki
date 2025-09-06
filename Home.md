@@ -10,3 +10,7 @@ For Linux containment, there are two exmaple scripts.
 1. [[Linux Containment firewall script using nft]]
 2. [[Linux Containment firewall script using iptables]]
 3. [[Docker Investigation]]
+
+For Router, Switch, and Firewall, here are some useful commands.
+1. [[Cisco IOS 15.X IR Commands]]
+2. [[PanOS 11.X IR Commands]]
