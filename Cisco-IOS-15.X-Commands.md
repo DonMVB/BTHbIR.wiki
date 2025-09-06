@@ -9,6 +9,9 @@ From an IR perspective routers and switches "push packets". IR teams need to be 
 * Syslog: show logging shows destinations and current log status.
 
 # Command Set
+
+Important notes: Some debug commands are commented out as they generate significant output. Use ```terminal length 0``` before running commands if you want to capture full output. The ```show tech-support``` command provides comprehensive system information. Consider saving output to flash memory for offline analysis, and then retrieving it from the device. 
+
 ```
 ! ====================================================================
 ! CISCO IOS INCIDENT RESPONSE COMMAND SET - Version 15.X and Higher
