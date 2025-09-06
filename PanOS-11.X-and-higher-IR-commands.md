@@ -1,10 +1,10 @@
 # Pan OS
 
-Config comparison: PAN-OS uses show config diff to compare candidate vs. running config, and show config audit for change tracking. The show config versions shows configuration history.
-NAT translations: While PAN-OS doesn't have traditional NAT tables like Cisco, it uses policy-based NAT rules. Use show session all filter source-nat yes to see active NAT sessions and show running nat-policy for NAT rules.
-Tunnels: Comprehensive VPN tunnel information with show vpn tunnel, show vpn ipsec-tunnel, and GlobalProtect tunnel status commands.
-Services: show system services shows enabled services, with specific commands for management interfaces, NTP, DNS-proxy, and other services.
-Syslog: show log-settings and show running syslog provide syslog destination information, plus log forwarding profiles.
+* Config comparison: PAN-OS uses show config diff to compare candidate vs. running config, and show config audit for change tracking. The show config versions shows configuration history.
+* NAT translations: While PAN-OS doesn't have traditional NAT tables like Cisco, it uses policy-based NAT rules. Use show session all filter source-nat yes to see active NAT sessions and show running nat-policy for NAT rules.
+* Tunnels: Comprehensive VPN tunnel information with show vpn tunnel, show vpn ipsec-tunnel, and GlobalProtect tunnel status commands.
+* Services: show system services shows enabled services, with specific commands for management interfaces, NTP, DNS-proxy, and other services.
+* Syslog: show log-settings and show running syslog provide syslog destination information, plus log forwarding profiles.
 
 Important PAN-OS notes:
 
