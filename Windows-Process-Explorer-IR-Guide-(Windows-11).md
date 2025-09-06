@@ -25,8 +25,7 @@ Process Explorer (ProcExp) by Microsoft Sysinternals is an essential tool for Wi
      - **Verified Signer** - Shows digital signature status
      - **Image Path** - Full executable path
      - **Command Line** - Complete command with arguments
-     - **Start Time** - Process start timestamp
-     - **TCP/IP** - Network connection indicator
+     - **Start Time** - Process start timestamp on the Process Performance Tab
 
 ## Critical Process Analysis Tabs
 
