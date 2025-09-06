@@ -1,3 +1,6 @@
+_**This page is in DRAFT status for BTHb. **_
+Commands listed below will be reviewed and validated - consider this a preview page.
+
 # Routers and Switches are Packet Pushers
 From an IR perspective routers and switches "push packets". IR teams need to be sure that packet pushing is configurared to match what they are expecting, the configuration is not altered, etc.
 
