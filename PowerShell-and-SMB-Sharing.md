@@ -1,70 +1,77 @@
 # PowerShell Commands for SMB Share Management and Monitoring
+# SHARING A DIRECTORY
+Create a new SMB share
+```New-SmbShare -Name "ShareName" -Path "C:\Path\To\Directory" -FullAccess "Everyone"```
 
-#=============================================================================
-# 1. SHARING A DIRECTORY
-#=============================================================================
+Create share with specific permissions
 
-# Create a new SMB share
-New-SmbShare -Name "ShareName" -Path "C:\Path\To\Directory" -FullAccess "Everyone"
+```New-SmbShare -Name "SecureShare" -Path "C:\SecretFiles" -ReadAccess "Domain\Users" -FullAccess "Domain\Admins"```
 
-# Create share with specific permissions
-New-SmbShare -Name "SecureShare" -Path "C:\SecretFiles" -ReadAccess "Domain\Users" -FullAccess "Domain\Admins"
+Create share with description and folder enumeration settings
 
-# Create share with description and folder enumeration settings
-New-SmbShare -Name "DataShare" -Path "C:\Data" -Description "Company Data Share" -FolderEnumerationMode AccessBased -FullAccess "Domain\Users"
+```New-SmbShare -Name "DataShare" -Path "C:\Data" -Description "Company Data Share" -FolderEnumerationMode AccessBased -FullAccess "Domain\Users"```
 
-# View existing shares
-Get-SmbShare
+View existing shares
 
-# View specific share details
-Get-SmbShare -Name "ShareName"
+```Get-SmbShare```
 
-#=============================================================================
+View specific share details
+
+```Get-SmbShare -Name "ShareName"```
+
 # 2. DETERMINE SOURCE IP ADDRESSES AND USERS MAPPING TO SHARES
-#=============================================================================
 
-# Get all active SMB sessions (shows connected users and their IPs)
+Get all active SMB sessions (shows connected users and their IPs)
+
 Get-SmbSession
 
-# Get sessions for a specific share
+Get sessions for a specific share
+
 Get-SmbSession | Where-Object {$_.ShareName -eq "ShareName"}
 
-# Get detailed session information with source IP and username
+Get detailed session information with source IP and username
+
 Get-SmbSession | Select-Object SessionId, ClientComputerName, ClientUserName, NumOpens, SecondsIdle, SecondsExists
 
-# Get sessions with filtering for specific IP range
+Get sessions with filtering for specific IP range
+
 Get-SmbSession | Where-Object {$_.ClientComputerName -like "192.168.*"}
 
-# Get sessions and format for better readability
+Get sessions and format for better readability
+
 Get-SmbSession | Format-Table -AutoSize SessionId, ClientComputerName, ClientUserName, @{Name="Connected Since";Expression={(Get-Date).AddSeconds(-$_.SecondsExists)}}, NumOpens
 
-# Alternative method using WMI (older systems compatibility)
+Alternative method using WMI (older systems compatibility)
+
 Get-WmiObject -Class Win32_ServerSession | Select-Object ComputerName, UserName, ActiveTime, IdleTime
 
-# Get connection details including authentication type
+Get connection details including authentication type
+
 Get-SmbConnection
 
-#=============================================================================
 # 3. OPEN FILES ON SHARES (Multiple Methods)
-#=============================================================================
+## Method 1: Get-SmbOpenFile (Primary method - works without openfiles tracking)
+Shows all open files across all shares
 
-# Method 1: Get-SmbOpenFile (Primary method - works without openfiles tracking)
-# Shows all open files across all shares
 Get-SmbOpenFile
 
-# Get open files for a specific share
+Get open files for a specific share
+
 Get-SmbOpenFile | Where-Object {$_.ShareRelativePath -like "*ShareName*"}
 
-# Get open files with detailed information
+Get open files with detailed information
+
 Get-SmbOpenFile | Select-Object FileId, SessionId, Path, ShareRelativePath, ClientComputerName, ClientUserName
 
-# Get open files filtered by client IP/computer name
+Get open files filtered by client IP/computer name
+
 Get-SmbOpenFile | Where-Object {$_.ClientComputerName -eq "192.168.1.100"}
 
-# Method 2: Using WMI Win32_ServerConnection (shows mapped drives/connections)
+## Method 2: Using WMI Win32_ServerConnection (shows mapped drives/connections)
+
 Get-WmiObject -Class Win32_ServerConnection | Select-Object ComputerName, ShareName, UserName, ActiveTime
 
-# Method 3: NET commands via PowerShell (legacy but sometimes useful)
+## Method 3: NET commands via PowerShell (legacy but sometimes useful)
 # Show sessions
 & net session
 
@@ -74,12 +81,11 @@ Get-WmiObject -Class Win32_ServerConnection | Select-Object ComputerName, ShareN
 # Method 4: Using CIM (newer alternative to WMI)
 Get-CimInstance -ClassName Win32_ServerSession | Select-Object ComputerName, UserName, ActiveTime, IdleTime
 
-#=============================================================================
 # 4. COMPREHENSIVE MONITORING FUNCTIONS
-#=============================================================================
 
-# Function to get complete share activity overview
-function Get-ShareActivity {
+Function to get complete share activity overview
+
+```function Get-ShareActivity {
     param(
         [string]$ShareName = $null
     )
@@ -113,8 +119,10 @@ function Get-ShareActivity {
     Write-Host "  Unique Users: $(($sessions | Select-Object -Unique ClientUserName).Count)"
     Write-Host "  Unique IPs: $(($sessions | Select-Object -Unique ClientComputerName).Count)"
 }
+```
+Function to monitor specific directory (by path)
 
-# Function to monitor specific directory (by path)
+``` 
 function Get-DirectoryActivity {
     param(
         [Parameter(Mandatory=$true)]
@@ -144,12 +152,12 @@ function Get-DirectoryActivity {
         Write-Host "No shares found for directory: $DirectoryPath" -ForegroundColor Red
     }
 }
+```
 
-#=============================================================================
 # 5. REAL-TIME MONITORING LOOP
-#=============================================================================
 
-# Continuous monitoring function
+Continuous monitoring function
+
 function Start-ShareMonitoring {
     param(
         [int]$IntervalSeconds = 30,
@@ -166,59 +174,64 @@ function Start-ShareMonitoring {
     }
 }
 
-#=============================================================================
 # 6. SECURITY-FOCUSED QUERIES
-#=============================================================================
 
-# Detect suspicious activity - multiple connections from same IP
+Detect suspicious activity - multiple connections from same IP
+
 Get-SmbSession | Group-Object ClientComputerName | Where-Object {$_.Count -gt 5} | Select-Object Name, Count
 
-# Find sessions with no recent activity (potential abandoned connections)
+Find sessions with no recent activity (potential abandoned connections)
+
 Get-SmbSession | Where-Object {$_.SecondsIdle -gt 3600} | Select-Object ClientComputerName, ClientUserName, SecondsIdle
 
-# Find files open for extended periods
+Find files open for extended periods
+
 Get-SmbOpenFile | Select-Object Path, ClientComputerName, ClientUserName, @{Name="OpenDuration";Expression={[TimeSpan]::FromTicks($_.Locks[0].LockLength)}}
 
-# Administrative shares access
+Administrative shares access
+
 Get-SmbSession | Where-Object {$_.ShareName -like "*$"}
 
-#=============================================================================
 # 7. CLEANUP AND MANAGEMENT
-#=============================================================================
 
-# Close specific session
-# Close-SmbSession -SessionId <SessionID> -Confirm:$false
+Close specific session
 
-# Close all sessions for a specific computer
-# Get-SmbSession | Where-Object {$_.ClientComputerName -eq "ComputerName"} | Close-SmbSession -Confirm:$false
+Close-SmbSession -SessionId <SessionID> -Confirm:$false
 
-# Close specific open file
-# Close-SmbOpenFile -FileId <FileID> -Confirm:$false
+Close all sessions for a specific computer
 
-# Remove share
-# Remove-SmbShare -Name "ShareName" -Confirm:$false
+Get-SmbSession | Where-Object {$_.ClientComputerName -eq "ComputerName"} | Close-SmbSession -Confirm:$false
 
-#=============================================================================
+Close specific open file
+
+Close-SmbOpenFile -FileId <FileID> -Confirm:$false
+
+Remove share
+
+Remove-SmbShare -Name "ShareName" -Confirm:$false
+
 # 8. EXPORT RESULTS
-#=============================================================================
 
-# Export session information to CSV
+Export session information to CSV
+
 Get-SmbSession | Export-Csv -Path "C:\temp\SMB_Sessions_$(Get-Date -Format 'yyyyMMdd_HHmmss').csv" -NoTypeInformation
 
-# Export open files to CSV
+Export open files to CSV
+
 Get-SmbOpenFile | Export-Csv -Path "C:\temp\SMB_OpenFiles_$(Get-Date -Format 'yyyyMMdd_HHmmss').csv" -NoTypeInformation
 
-# Combined report
+Combined report
+
+```
 $report = @{
     'Sessions' = Get-SmbSession
     'OpenFiles' = Get-SmbOpenFile
     'Shares' = Get-SmbShare
 }
 $report | ConvertTo-Json -Depth 3 | Out-File "C:\temp\SMB_Report_$(Get-Date -Format 'yyyyMMdd_HHmmss').json"
+```
 
-#=============================================================================
 # USAGE EXAMPLES
-#=============================================================================
 
 <#
 # Example 1: Create a share and monitor it
