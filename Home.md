@@ -16,8 +16,9 @@ For Router, Switch, and Firewall, here are some useful commands.
 1. [[Cisco IOS 15.X IR Commands]]
 2. [[PanOS 11.X IR Commands]]
 
-For Volatility 3, there are two utility scripts 
-1. 
+For memory analysis with Volatility 3, there are two utility scripts 
+1. The first script is an [installer](https://github.com/DonMVB/BTHbIR/blob/main/Volatility/install_volatility3.sh), which assumes a freshly installed Ubuntu.
+2. There is also a more complete [symbol install](https://github.com/DonMVB/BTHbIR/blob/main/Volatility/update_volatility3_symbols.sh) script to ensure that Windows 11 memory images can be examined.
 
 For Sysmon, there are several scripts forthcoming.
 1. There is also an XML [configuration file](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/swift-with-net.xml ) which has Event ID 3 (network traffic) events enabled. 
