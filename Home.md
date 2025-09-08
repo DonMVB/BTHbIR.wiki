@@ -15,3 +15,9 @@ For Linux containment, there are two exmaple scripts.
 For Router, Switch, and Firewall, here are some useful commands.
 1. [[Cisco IOS 15.X IR Commands]]
 2. [[PanOS 11.X IR Commands]]
+
+For Volatility 3, there are two utility scripts 
+1. 
+
+For Sysmon, there are several scripts forthcoming.
+1. There is also an XML [configuration file](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/swift-with-net.xml ) which has Event ID 3 (network traffic) events enabled. 
