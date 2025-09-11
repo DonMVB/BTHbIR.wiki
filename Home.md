@@ -15,8 +15,10 @@ For examining Windows processes there are several scripts.
 
 Windows System State 
 1. [get-installed-apps-registry.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-installed-apps-registry.ps1) will pull out installed applications based on the system registry using multiple keys. 
-1. There is also [get-installed-apps-brief.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-installed-apps-brief.ps1) which provides names, version, and size.
-1. [get-disk-info.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-disk-info.ps1) to pull out details and summary about physical and logical volumes.
+2. There is also [get-installed-apps-brief.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-installed-apps-brief.ps1) which provides names, version, and size.
+3. [get-disk-info.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-disk-info.ps1) to pull out details and summary about physical and logical volumes.
+4. To find what has changed in the last 24 hours, use [get-last-24-with-detail.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-last-24-with-detail.ps1).
+
 
 For Linux containment, there are two exmaple scripts.
 
