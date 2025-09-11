@@ -8,7 +8,8 @@ Here you will find a wide variety of Blue Team focused commands and tutorials.
 
 For examining Windows processes there are several scripts.
 1. Collect a long tail analysis view of EXE's frmo Event ID 1 in the sysmon logs with [get-sysmon-exe-longtail.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Processes%20/get-sysmon-exe-longtail.ps1). There is a "hours" counter in the script.
-2. Need the current list of processes and the owner? We have you covered with [get-service-summary.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Processes%20/get-service-summary.ps1)
+2. Need the current list of processes and the owner? We have you covered with [get-process-owner-cmdline.ps1
+](https://github.com/DonMVB/BTHbIR/blob/main/Processes%20/get-process-owner-cmdline.ps1)
 3. Services summary, a little better than the SC command. [get-service-summary.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Processes%20/get-service-summary.ps1)
 4. Gather quite a bit of WMI data with [get-wmi-info.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Processes%20/get-wmi-info.ps1)
 
