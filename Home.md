@@ -14,7 +14,7 @@ For examining Windows processes there are several scripts.
 4. Gather quite a bit of WMI data with [get-wmi-info.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Processes%20/get-wmi-info.ps1)
 
 Windows System State 
-1. [get-installed-apps-registry.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-installed-apps-registry.ps1) will pull out installed applications based on the system registry.
+1. [get-installed-apps-registry.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-installed-apps-registry.ps1) will pull out installed applications based on the system registry using multiple keys. There is also [get-installed-apps-brief.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-installed-apps-brief.ps1) which provides names, version, and size.
 2. [get-disk-info.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-disk-info.ps1) to pull out details and summary about physical and logical volumes.
 
 For Linux containment, there are two exmaple scripts.
