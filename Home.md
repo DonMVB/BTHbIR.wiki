@@ -5,6 +5,8 @@ Here you will find a wide variety of Blue Team focused commands and tutorials fr
 1. [[Essential Pattern Matching Tutorial for Grep ‐ Incident Response]]
 2. [[Windows 10 11 Auto Start Extensibility Points (ASEPs)]]
 3. [[Windows Process Explorer IR Guide (Windows 11)]]
+4. [[tcpdump and tshark for the Incident Responder]] and [[wireshark for the Incident Responder]]
+
 
 For examining Windows systems there are several scripts.
 1. [get-sysmon-exe-longtail.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Processes%20/get-sysmon-exe-longtail.ps1) collects a long tail analysis view of EXE's frmo Event ID 1 in the sysmon logs. Has an "hours" counter in the script.
