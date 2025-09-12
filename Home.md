@@ -22,6 +22,7 @@ Windows System State
 Thhere are a wide variety of utility oriented scripts.
 1. [set-win-ad-audit-cis.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/set-win-ad-audit-cis.ps1) can be used to configure Windows auditing in accordance with the CIS 2019 bench mark (plus, added detailed tracking for the 4688 event!)
 2. [posh_clock.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/posh_clock.ps1) creates a very large clock in a PowerShell prompt. Has some code to change the digits colors on the hour and the last five minutes in the hour. 
+3. [get-sysinternals.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/get-sysinternals.ps1) downloads Microsofts Sysinternals tools into C:\Sysinternals from the stable URL and cleans up after itself. 
 
 
 For Linux containment, there are two exmaple scripts.
@@ -38,4 +39,4 @@ For memory analysis with Volatility 3, there are two utility scripts
 2. There is also a more complete [symbol install](https://github.com/DonMVB/BTHbIR/blob/main/Volatility/update_volatility3_symbols.sh) script to ensure that Windows 11 memory images can be examined.
 
 For Sysmon, there are several scripts forthcoming.
-1. There is also an XML [configuration file](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/swift-with-net.xml ) which has Event ID 3 (network traffic) events enabled. 
+1. There is an XML [configuration file](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/swift-with-net.xml ) which has Event ID 3 (network traffic) events enabled. This is a copy of the Swift on Security XML config, but w/ the extra spice of Event ID 3 enabled. 
