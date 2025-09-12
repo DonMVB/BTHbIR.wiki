@@ -19,9 +19,12 @@ Windows System State
 3. [get-disk-info.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-disk-info.ps1) to pull out details and summary about physical and logical volumes.
 4. To find what has changed in the last 24 hours, use [get-last-24-with-detail.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-last-24-with-detail.ps1).
 
+Thhere are a wide variety of utility oriented scripts.
+1. [set-win-ad-audit-cis.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/set-win-ad-audit-cis.ps1) can be used to configure Windows auditing in accordance with the CIS 2019 bench mark (plus, added detailed tracking for the 4688 event!)
+2. [posh_clock.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/posh_clock.ps1) creates a very large clock in a PowerShell prompt. Has some code to change the digits colors on the hour and the last five minutes in the hour. 
+
 
 For Linux containment, there are two exmaple scripts.
-
 1. [[Linux Containment firewall script using nft]]
 2. [[Linux Containment firewall script using iptables]]
 3. [[Docker Investigation]]
