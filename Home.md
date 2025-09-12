@@ -6,7 +6,7 @@ Here you will find a wide variety of Blue Team focused commands and tutorials.
 2. [[Windows 10 11 Auto Start Extensibility Points (ASEPs)]]
 3. [[Windows Process Explorer IR Guide (Windows 11)]]
 
-For examining Windows processes there are several scripts.
+For examining Windows systems there are several scripts.
 1. [get-sysmon-exe-longtail.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Processes%20/get-sysmon-exe-longtail.ps1) collects a long tail analysis view of EXE's frmo Event ID 1 in the sysmon logs. Has an "hours" counter in the script.
 2. [get-process-owner-cmdline.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Processes%20/get-process-owner-cmdline.ps1) gets the current list of processes and the owner. 
 3. [get-service-summary.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Processes%20/get-service-summary.ps1)  gets a services summary, a little better than the SC command. 
@@ -23,6 +23,10 @@ Thhere are a wide variety of utility oriented scripts.
 2. [posh_clock.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/posh_clock.ps1) creates a very large clock in a PowerShell prompt. Has some code to change the digits colors on the hour and the last five minutes in the hour. 
 3. [get-sysinternals.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/get-sysinternals.ps1) downloads Microsofts Sysinternals tools into C:\Sysinternals from the stable URL and cleans up after itself. 
 
+Scripts for Active Directory.
+1. [check-ads-for-compromise.ps1](https://github.com/DonMVB/BTHbIR/blob/main/AD%20Analysis/check-ads-for-compromise.ps1) can be used to searched for a variety of indicators on an AD DC. Note - this cript produces numerous output files in C:\IR\HOST-NAME using the date stamp format advised by BTHb. Many of the event log checks stop at 15 or 20 events. Best bet - spend some time w/ the code, pull out parts to do some more in depht collection.
+2. [red-team-simulator.ps1](https://github.com/DonMVB/BTHbIR/blob/main/AD%20Analysis/red-team-simulator.ps1) is something to perform causal activity and indicators that the AD DC detection script can find. 
+3. There will be a set of "default system state" output files as the BTHb repository matures. 
 
 For Linux containment, there are two exmaple scripts.
 1. [[Linux Containment firewall script using nft]]
