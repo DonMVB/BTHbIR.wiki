@@ -41,10 +41,10 @@ tcpdump -tttt -n -s 0 portrange 20-21 or portrange 1024-65535 -w ftp_data.pcap
 ### tshark
 ```bash
 # FTP Control Channel Analysis
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e ftp.request.command -e ftp.request.arg -e ftp.response.code -e ftp.response.arg -r pcap_file port 21
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e ftp.request.command -e ftp.request.arg -e ftp.response.code -e ftp.response.arg -r pcap_file port 21
 
 # FTP Data Channel Analysis
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e tcp.srcport -e tcp.dstport -e frame.len -r pcap_file port 20 or ftp-data
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tcp.srcport -e tcp.dstport -e frame.len -r pcap_file port 20 or ftp-data
 ```
 
 ---
@@ -60,10 +60,10 @@ tcpdump -tttt -n -s 0 port 22 -w ssh_traffic.pcap
 ### tshark
 ```bash
 # SSH Protocol Analysis
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e ssh.protocol -e ssh.message_code -e ssh.kex_algorithms -e ssh.server_host_key_algorithms -r pcap_file port 22
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e ssh.protocol -e ssh.message_code -e ssh.kex_algorithms -e ssh.server_host_key_algorithms -r pcap_file port 22
 
 # SSH Connection Events
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e tcp.flags -e tcp.seq -e tcp.ack -r pcap_file port 22 and tcp.flags.syn==1 or tcp.flags.fin==1
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tcp.flags -e tcp.seq -e tcp.ack -r pcap_file port 22 and tcp.flags.syn==1 or tcp.flags.fin==1
 ```
 
 ---
@@ -79,10 +79,10 @@ tcpdump -tttt -n -s 0 port 23 -A -w telnet_traffic.pcap
 ### tshark
 ```bash
 # Telnet Commands and Responses
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e telnet.data -r pcap_file port 23 and telnet
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e telnet.data -r pcap_file port 23 and telnet
 
 # Telnet Raw Data
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e data.data -r pcap_file port 23 and data
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e data.data -r pcap_file port 23 and data
 ```
 
 ---
@@ -99,10 +99,10 @@ tcpdump -tttt -n -s 0 port 25 -A -w smtp_traffic.pcap
 ### tshark
 ```bash
 # SMTP Commands and Responses
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e smtp.req.command -e smtp.req.parameter -e smtp.response.code -e smtp.response.parameter -r pcap_file port 25
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smtp.req.command -e smtp.req.parameter -e smtp.response.code -e smtp.response.parameter -r pcap_file port 25
 
 # SMTP Email Content
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e smtp.data.fragment -e imf.from -e imf.to -e imf.subject -e imf.date -r pcap_file port 25 and smtp.data.fragment
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smtp.data.fragment -e imf.from -e imf.to -e imf.subject -e imf.date -r pcap_file port 25 and smtp.data.fragment
 ```
 
 ---
@@ -118,10 +118,10 @@ tcpdump -tttt -n -s 0 port 53 -w dns_traffic.pcap
 ### tshark
 ```bash
 # DNS Queries and Responses
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.qry.type -e dns.resp.name -e dns.a -e dns.aaaa -e dns.cname -e dns.flags.response -r pcap_file port 53
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.qry.type -e dns.resp.name -e dns.a -e dns.aaaa -e dns.cname -e dns.flags.response -r pcap_file "port 53"
 
 # DNS Transaction Summary
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.count.queries -e dns.count.answers -e dns.flags.rcode -r pcap_file port 53
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.count.queries -e dns.count.answers -e dns.flags.rcode -r pcap_file port 53
 ```
 
 ---
@@ -137,10 +137,10 @@ tcpdump -tttt -n -s 0 port 80 -A -w http_traffic.pcap
 ### tshark
 ```bash
 # HTTP Requests and Responses
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e http.request.method -e http.request.uri -e http.request.version -e http.host -e http.user_agent -e http.response.code -e http.content_type -e http.content_length -r pcap_file port 80
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e http.request.method -e http.request.uri -e http.request.version -e http.host -e http.user_agent -e http.response.code -e http.content_type -e http.content_length -r pcap_file port 80
 
 # HTTP POST Data
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e http.request.method -e http.request.uri -e http.file_data -e urlencoded-form.key -e urlencoded-form.value -r pcap_file port 80 and http.request.method==POST
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e http.request.method -e http.request.uri -e http.file_data -e urlencoded-form.key -e urlencoded-form.value -r pcap_file port 80 and http.request.method==POST
 ```
 
 ---
@@ -156,10 +156,10 @@ tcpdump -tttt -n -s 0 port 110 -A -w pop3_traffic.pcap
 ### tshark
 ```bash
 # POP3 Commands and Responses
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e pop.request.command -e pop.request.parameter -e pop.response.indicator -e pop.response.description -r pcap_file port 110
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e pop.request.command -e pop.request.parameter -e pop.response.indicator -e pop.response.description -r pcap_file port 110
 
 # POP3 Email Headers
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e imf.from -e imf.to -e imf.subject -e imf.date -e pop.data.fragment -r pcap_file port 110 and pop.data.fragment
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e imf.from -e imf.to -e imf.subject -e imf.date -e pop.data.fragment -r pcap_file port 110 and pop.data.fragment
 ```
 
 ---
@@ -175,10 +175,10 @@ tcpdump -tttt -n -s 0 port 443 -w https_traffic.pcap
 ### tshark
 ```bash
 # TLS Handshake and Certificate Details
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e tls.handshake.type -e tls.handshake.version -e x509sat.commonName -e x509sat.organizationName -e x509ce.dNSName -e x509af.validity.notBefore -e x509af.validity.notAfter -r pcap_file port 443
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tls.handshake.type -e tls.handshake.version -e x509sat.commonName -e x509sat.organizationName -e x509ce.dNSName -e x509af.validity.notBefore -e x509af.validity.notAfter -r pcap_file port 443
 
 # HTTPS Application Data Flow
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e tls.record.content_type -e tls.record.length -e tcp.len -r pcap_file port 443 and tls.record.content_type==23
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tls.record.content_type -e tls.record.length -e tcp.len -r pcap_file port 443 and tls.record.content_type==23
 ```
 
 ---
@@ -194,10 +194,10 @@ tcpdump -tttt -n -s 0 port 445 -w smb_traffic.pcap
 ### tshark
 ```bash
 # SMB Commands and File Operations
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e smb2.cmd -e smb2.filename -e smb2.response.in -e smb2.nt_status -e smb2.session_id -e smb2.tree_id -r pcap_file port 445
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smb2.cmd -e smb2.filename -e smb2.response.in -e smb2.nt_status -e smb2.session_id -e smb2.tree_id -r pcap_file port 445
 
 # SMB Authentication and Sessions
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e smb2.cmd -e smb2.session_id -e smb2.security_blob -e ntlmssp.auth.username -e ntlmssp.auth.domain -r pcap_file port 445 and smb2.cmd==1
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smb2.cmd -e smb2.session_id -e smb2.security_blob -e ntlmssp.auth.username -e ntlmssp.auth.domain -r pcap_file port 445 and smb2.cmd==1
 ```
 
 ---
@@ -213,10 +213,10 @@ tcpdump -tttt -n -s 0 port 3306 -w mysql_traffic.pcap
 ### tshark
 ```bash
 # MySQL Login and Commands
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e mysql.command -e mysql.query -e mysql.user -e mysql.schema -e mysql.affected_rows -e mysql.insert_id -r pcap_file port 3306
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e mysql.command -e mysql.query -e mysql.user -e mysql.schema -e mysql.affected_rows -e mysql.insert_id -r pcap_file port 3306
 
 # MySQL Response Data
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e mysql.num_fields -e mysql.num_rows -e mysql.eof -e mysql.error_code -e mysql.error_message -r pcap_file port 3306
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e mysql.num_fields -e mysql.num_rows -e mysql.eof -e mysql.error_code -e mysql.error_message -r pcap_file port 3306
 ```
 
 ---
@@ -232,10 +232,10 @@ tcpdump -tttt -n -s 0 port 3389 -w rdp_traffic.pcap
 ### tshark
 ```bash
 # RDP Connection and Authentication
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e rdp.type -e rdp.length -e x224.type -e mcs.type -e rdp.negReq.type -e rdp.negRsp.type -r pcap_file port 3389
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e rdp.type -e rdp.length -e x224.type -e mcs.type -e rdp.negReq.type -e rdp.negRsp.type -r pcap_file port 3389
 
 # RDP Virtual Channel Data
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e rdp.type -e rdp.shareControlHeader.type -e rdp.channelId -e rdp.length -r pcap_file port 3389 and rdp.shareControlHeader
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e rdp.type -e rdp.shareControlHeader.type -e rdp.channelId -e rdp.length -r pcap_file port 3389 and rdp.shareControlHeader
 ```
 
 ---
@@ -251,10 +251,10 @@ tcpdump -tttt -n -s 0 udp port 443 -w quic_traffic.pcap
 ### tshark
 ```bash
 # QUIC Connection Details
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e quic.connection.number -e quic.packet.packet_number -e quic.frame.type -e quic.tls.handshake.type -r pcap_file udp port 443 and quic
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e quic.connection.number -e quic.packet.packet_number -e quic.frame.type -e quic.tls.handshake.type -r pcap_file udp port 443 and quic
 
 # QUIC HTTP/3 Data
-tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e quic.connection.number -e http3.headers.name -e http3.headers.value -e http3.data.length -r pcap_file udp port 443 and http3
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e quic.connection.number -e http3.headers.name -e http3.headers.value -e http3.data.length -r pcap_file udp port 443 and http3
 ```
 
 ---
