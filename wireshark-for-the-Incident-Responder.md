@@ -50,7 +50,7 @@ Usage Tips:
 ## FTP (Port 21)
 
 ### Basic FTP Traffic
-```
+``` 
 ftp or ftp-data
 ```
 
@@ -184,23 +184,25 @@ smtp.response.code
 
 ---
 
+
 ## DNS (Port 53)
 
 ### All DNS Traffic
 ```
 dns
 ```
-
 ### DNS Queries Only
 ```
 dns.flags.response == 0
 ```
-
 ### DNS Responses Only
 ```
 dns.flags.response == 1
 ```
-
+### Put them together
+```
+dns.flags.response == 0 or  dns.flags.response == 1
+```
 ### DNS Query Types
 ```
 dns.qry.type == 1    # A records
