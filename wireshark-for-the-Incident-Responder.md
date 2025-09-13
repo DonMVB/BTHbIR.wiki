@@ -50,39 +50,28 @@ Usage Tips:
 ## FTP (Port 21)
 
 ### Basic FTP Traffic
+Data and control channel.
+
 ``` 
 ftp or ftp-data
-```
-
-### FTP Control Channel Commands
-```
 ftp.request.command
 ```
 
-### FTP Login Attempts
+### FTP Login Attempts and Directory Operations
 ```
 ftp.request.command == "USER" or ftp.request.command == "PASS"
-```
-
-### FTP Directory Operations
-```
 ftp.request.command == "LIST" or ftp.request.command == "NLST" or ftp.request.command == "PWD" or ftp.request.command == "CWD"
 ```
 
 ### FTP File Transfer Operations
 ```
 ftp.request.command == "RETR" or ftp.request.command == "STOR" or ftp.request.command == "APPE"
-```
-
-### FTP Data Transfer Start/End
-```
 ftp.request.command == "PASV" or ftp.request.command == "PORT" or ftp-data
 ```
 
 ### FTP Response Codes (Success/Failure)
 ```
-ftp.response.code >= 200 and ftp.response.code < 300
-ftp.response.code >= 400
+
 ```
 
 ---
