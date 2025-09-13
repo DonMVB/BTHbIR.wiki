@@ -6,7 +6,7 @@
 - Display filters used for file reading (`-r`), capture filters for live capture (`-i`)
 - Replace `interface` with actual interface name (e.g., eth0, ens33)
 - Replace `pcap_file` with actual pcap filename
-- On Windows: use `-E separator=/t` instead of `-E separator=,`
+- Use `-E separator=,` for comma-delimited output (works consistently across all platforms)
 
 ## FTP (Port 21)
 
@@ -272,6 +272,37 @@ tshark -i interface -t ad -T fields -E header=y -E separator=, -e frame.time_epo
 
 ---
 
+## File Extraction
+
+### Extract Files from HTTP
+```bash
+# Create extraction directory
+mkdir -p Extracted
+
+# Extract HTTP files
+tshark -r pcap_file --export-objects http,Extracted/ -q
+
+# Extract files with metadata
+tshark -r pcap_file -T fields -e frame.time_epoch -e ip.src -e ip.dst -e http.request.uri -e http.content_type -e http.content_length --export-objects http,Extracted/ > Extracted/http_files_metadata.csv
+```
+
+### Extract Files from SMB
+```bash
+# Extract SMB files
+tshark -r pcap_file --export-objects smb,Extracted/ -q
+
+# Extract files with metadata
+tshark -r pcap_file -T fields -e frame.time_epoch -e ip.src -e ip.dst -e smb2.filename -e smb2.cmd --export-objects smb,Extracted/ > Extracted/smb_files_metadata.csv
+```
+
+### Extract Files from FTP
+```bash
+# Extract FTP files
+tshark -r pcap_file --export-objects ftp-data,Extracted/ -q
+```
+
+---
+
 ## Basic Analysis Commands (Corrected)
 
 ### tshark (File Analysis)
@@ -288,19 +319,24 @@ tshark -r pcap_file -T fields -e frame.time_epoch -e ip.src -e ip.dst -e tcp.dst
 
 ---
 
-## Key Corrections Made
+## Output Sorting and Analysis
 
-1. **Display Filter Syntax**: Changed from capture filter syntax (`port 53`) to display filter syntax (`tcp.port == 53`, `udp.port == 53`, `dns`)
-2. **Protocol-Specific Filters**: Used appropriate protocol filters (`http`, `dns`, `tls`) instead of port-only filters where applicable
-3. **Logical Operators**: Changed `and` to proper display filter syntax where needed
-4. **Comparison Operators**: Used `==` for exact matches in display filters
-5. **Separated Live vs File**: Provided both live capture commands (using capture filters) and file analysis commands (using display filters)
-6. **Windows Compatibility**: Added note about using `/t` instead of `\t` on Windows systems
+### Sort by Timestamp
+```bash
+# Sort any CSV output by timestamp
+sort -t, -k1 -n output_file.csv > sorted_output.csv
+
+# Combine multiple protocol outputs and sort
+cat *_output.csv | sort -t, -k1 -n > complete_timeline.csv
+```
+
+---
+
 
 ## Usage Notes for TShark 4.4.9
 
 - **File Analysis (`-r`)**: Always use display filter syntax
 - **Live Capture (`-i`)**: Use capture filter syntax  
-- **Windows Systems**: Replace `-E separator=,` with `-E separator=/t`
+- **CSV Output**: Use `-E separator=,` for comma-delimited output that works on all platforms
 - **Complex Filters**: Use parentheses for proper logical grouping
 - **Protocol Detection**: Use protocol names (`dns`, `http`, `tls`) when available instead of port numbers for better accuracy
