@@ -1,314 +1,280 @@
-Here are a comprehensive set of incident response commands for both tcpdump and tshark, organized by protocol. 
-
-These focus on:
-* Simplicity: Commands are straightforward and easy to modify
-* Precision: All timestamps include milliseconds for accurate event reconstruction
-* Modularity: Separate commands for different aspects (e.g., FTP control vs data channels)
-
-Features:
-* Timestamp Consistency: All tshark commands use absolute timestamps with milliseconds
-* CSV Output: Field-based output with headers for easy analysis
-* Protocol-Specific Fields: Carefully selected fields that capture the most relevant protocol information
-* File Extraction: Automated file extraction with metadata tracking
-* Sorting Capabilities: Commands designed for timestamp-based sorting to reconstruct event sequences
-
-Usage:
-* Replace interface with your actual network interface
-* Replace pcap_file with your capture file name and note that if you are using an older system, your tcpdump command may not process pcap-ng formateed pcap files
-* Sort any CSV output by the timestamp column to reconstruct event timelines
-* Use the provided analysis commands to identify top talkers and connection patterns
-
-# Incident Response Commands - tcpdump and tshark
+# Corrected Incident Response Commands - tshark
 
 ## General Notes
 - All timestamps include milliseconds for precise event reconstruction
-- Commands are kept simple for easy modification
-- Output can be sorted by timestamp to reconstruct event sequences
+- Commands corrected for TShark 4.4.9 compatibility
+- Display filters used for file reading (`-r`), capture filters for live capture (`-i`)
 - Replace `interface` with actual interface name (e.g., eth0, ens33)
 - Replace `pcap_file` with actual pcap filename
+- On Windows: use `-E separator=/t` instead of `-E separator=\t`
 
 ## FTP (Port 21)
 
-### tcpdump
-```bash
-# Capture FTP control channel
-tcpdump -tttt -n -s 0 port 21 -A -w ftp_control.pcap
-
-# Capture FTP data channels (passive mode ranges)
-tcpdump -tttt -n -s 0 portrange 20-21 or portrange 1024-65535 -w ftp_data.pcap
-```
-
-### tshark
+### tshark (File Analysis)
 ```bash
 # FTP Control Channel Analysis
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e ftp.request.command -e ftp.request.arg -e ftp.response.code -e ftp.response.arg -r pcap_file port 21
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e ftp.request.command -e ftp.request.arg -e ftp.response.code -e ftp.response.arg -r pcap_file "tcp.port == 21"
 
 # FTP Data Channel Analysis
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tcp.srcport -e tcp.dstport -e frame.len -r pcap_file port 20 or ftp-data
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tcp.srcport -e tcp.dstport -e frame.len -r pcap_file "tcp.port == 20 or ftp-data"
+```
+
+### tshark (Live Capture)
+```bash
+# FTP Control Channel Analysis (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e ftp.request.command -e ftp.request.arg -e ftp.response.code -e ftp.response.arg "port 21"
+
+# FTP Data Channel Analysis (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tcp.srcport -e tcp.dstport -e frame.len "port 20 or ftp-data"
 ```
 
 ---
 
 ## SSH (Port 22)
 
-### tcpdump
-```bash
-# Capture SSH traffic
-tcpdump -tttt -n -s 0 port 22 -w ssh_traffic.pcap
-```
-
-### tshark
+### tshark (File Analysis)
 ```bash
 # SSH Protocol Analysis
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e ssh.protocol -e ssh.message_code -e ssh.kex_algorithms -e ssh.server_host_key_algorithms -r pcap_file port 22
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e ssh.protocol -e ssh.message_code -e ssh.kex_algorithms -e ssh.server_host_key_algorithms -r pcap_file "tcp.port == 22"
 
 # SSH Connection Events
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tcp.flags -e tcp.seq -e tcp.ack -r pcap_file port 22 and tcp.flags.syn==1 or tcp.flags.fin==1
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tcp.flags -e tcp.seq -e tcp.ack -r pcap_file "tcp.port == 22 and (tcp.flags.syn==1 or tcp.flags.fin==1)"
+```
+
+### tshark (Live Capture)
+```bash
+# SSH Protocol Analysis (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e ssh.protocol -e ssh.message_code -e ssh.kex_algorithms -e ssh.server_host_key_algorithms "port 22"
+
+# SSH Connection Events (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tcp.flags -e tcp.seq -e tcp.ack "port 22 and (tcp[13] & 0x02 != 0 or tcp[13] & 0x01 != 0)"
 ```
 
 ---
 
 ## Telnet (Port 23)
 
-### tcpdump
-```bash
-# Capture Telnet traffic with payload
-tcpdump -tttt -n -s 0 port 23 -A -w telnet_traffic.pcap
-```
-
-### tshark
+### tshark (File Analysis)
 ```bash
 # Telnet Commands and Responses
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e telnet.data -r pcap_file port 23 and telnet
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e telnet.data -r pcap_file "tcp.port == 23 and telnet"
 
 # Telnet Raw Data
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e data.data -r pcap_file port 23 and data
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e data.data -r pcap_file "tcp.port == 23 and data"
+```
+
+### tshark (Live Capture)
+```bash
+# Telnet Commands and Responses (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e telnet.data "port 23 and telnet"
+
+# Telnet Raw Data (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e data.data "port 23"
 ```
 
 ---
 
 ## SMTP (Port 25)
 
-### tcpdump
-These days, SMTP should be delivered over SMTP/TLS. But if you are (un)lucky... these might work. 
-```bash
-# Capture SMTP traffic
-tcpdump -tttt -n -s 0 port 25 -A -w smtp_traffic.pcap
-```
-
-### tshark
+### tshark (File Analysis)
 ```bash
 # SMTP Commands and Responses
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smtp.req.command -e smtp.req.parameter -e smtp.response.code -e smtp.response.parameter -r pcap_file port 25
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smtp.req.command -e smtp.req.parameter -e smtp.response.code -e smtp.response.parameter -r pcap_file "tcp.port == 25"
 
 # SMTP Email Content
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smtp.data.fragment -e imf.from -e imf.to -e imf.subject -e imf.date -r pcap_file port 25 and smtp.data.fragment
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smtp.data.fragment -e imf.from -e imf.to -e imf.subject -e imf.date -r pcap_file "tcp.port == 25 and smtp.data.fragment"
+```
+
+### tshark (Live Capture)
+```bash
+# SMTP Commands and Responses (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smtp.req.command -e smtp.req.parameter -e smtp.response.code -e smtp.response.parameter "port 25"
+
+# SMTP Email Content (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smtp.data.fragment -e imf.from -e imf.to -e imf.subject -e imf.date "port 25"
 ```
 
 ---
 
 ## DNS (Port 53)
 
-### tcpdump
-```bash
-# Capture DNS traffic
-tcpdump -tttt -n -s 0 port 53 -w dns_traffic.pcap
-```
-
-### tshark
-
-The first example has tshark reading from a file. The seond assumes that tshark is reading from interface 9.
-
+### tshark (File Analysis)
 ```bash
 # DNS Queries and Responses
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.qry.type -e dns.resp.name -e dns.a -e dns.aaaa -e dns.cname -e dns.flags.response -r pcap_file "port 53"
-
-tshark -i 9 -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.qry.type -e dns.resp.name -e dns.a -e dns.aaaa -e dns.cname -e dns.flags.response "port 53"
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.qry.type -e dns.resp.name -e dns.a -e dns.aaaa -e dns.cname -e dns.flags.response -r pcap_file "dns"
 
 # DNS Transaction Summary
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.count.queries -e dns.count.answers -e dns.flags.rcode -r pcap_file port 53
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.count.queries -e dns.count.answers -e dns.flags.rcode -r pcap_file "dns"
+```
 
-tshark -i 9 -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.count.queries -e dns.count.answers -e dns.flags.rcode "port 53"
+### tshark (Live Capture)
+```bash
+# DNS Queries and Responses (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.qry.type -e dns.resp.name -e dns.a -e dns.aaaa -e dns.cname -e dns.flags.response "port 53"
+
+# DNS Transaction Summary (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.count.queries -e dns.count.answers -e dns.flags.rcode "port 53"
 ```
 
 ---
 
 ## HTTP (Port 80)
 
-### tcpdump
-```bash
-# Capture HTTP traffic
-tcpdump -tttt -n -s 0 port 80 -A -w http_traffic.pcap
-```
-
-### tshark
+### tshark (File Analysis)
 ```bash
 # HTTP Requests and Responses
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e http.request.method -e http.request.uri -e http.request.version -e http.host -e http.user_agent -e http.response.code -e http.content_type -e http.content_length -r pcap_file port 80
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e http.request.method -e http.request.uri -e http.request.version -e http.host -e http.user_agent -e http.response.code -e http.content_type -e http.content_length -r pcap_file "http"
 
 # HTTP POST Data
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e http.request.method -e http.request.uri -e http.file_data -e urlencoded-form.key -e urlencoded-form.value -r pcap_file port 80 and http.request.method==POST
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e http.request.method -e http.request.uri -e http.file_data -e urlencoded-form.key -e urlencoded-form.value -r pcap_file "http.request.method == POST"
+```
+
+### tshark (Live Capture)
+```bash
+# HTTP Requests and Responses (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e http.request.method -e http.request.uri -e http.request.version -e http.host -e http.user_agent -e http.response.code -e http.content_type -e http.content_length "port 80"
+
+# HTTP POST Data (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e http.request.method -e http.request.uri -e http.file_data -e urlencoded-form.key -e urlencoded-form.value "port 80"
 ```
 
 ---
 
 ## POP3 (Port 110)
 
-### tcpdump
-```bash
-# Capture POP3 traffic
-tcpdump -tttt -n -s 0 port 110 -A -w pop3_traffic.pcap
-```
-
-### tshark
+### tshark (File Analysis)
 ```bash
 # POP3 Commands and Responses
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e pop.request.command -e pop.request.parameter -e pop.response.indicator -e pop.response.description -r pcap_file port 110
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e pop.request.command -e pop.request.parameter -e pop.response.indicator -e pop.response.description -r pcap_file "tcp.port == 110"
 
 # POP3 Email Headers
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e imf.from -e imf.to -e imf.subject -e imf.date -e pop.data.fragment -r pcap_file port 110 and pop.data.fragment
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e imf.from -e imf.to -e imf.subject -e imf.date -e pop.data.fragment -r pcap_file "tcp.port == 110 and pop.data.fragment"
+```
+
+### tshark (Live Capture)
+```bash
+# POP3 Commands and Responses (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e pop.request.command -e pop.request.parameter -e pop.response.indicator -e pop.response.description "port 110"
+
+# POP3 Email Headers (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e imf.from -e imf.to -e imf.subject -e imf.date -e pop.data.fragment "port 110"
 ```
 
 ---
 
 ## HTTPS (Port 443 TCP)
 
-### tcpdump
-```bash
-# Capture HTTPS traffic
-tcpdump -tttt -n -s 0 port 443 -w https_traffic.pcap
-```
-
-### tshark
+### tshark (File Analysis)
 ```bash
 # TLS Handshake and Certificate Details
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tls.handshake.type -e tls.handshake.version -e x509sat.commonName -e x509sat.organizationName -e x509ce.dNSName -e x509af.validity.notBefore -e x509af.validity.notAfter -r pcap_file port 443
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tls.handshake.type -e tls.handshake.version -e x509sat.commonName -e x509sat.organizationName -e x509ce.dNSName -e x509af.validity.notBefore -e x509af.validity.notAfter -r pcap_file "tcp.port == 443"
 
 # HTTPS Application Data Flow
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tls.record.content_type -e tls.record.length -e tcp.len -r pcap_file port 443 and tls.record.content_type==23
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tls.record.content_type -e tls.record.length -e tcp.len -r pcap_file "tcp.port == 443 and tls.record.content_type == 23"
+```
+
+### tshark (Live Capture)
+```bash
+# TLS Handshake and Certificate Details (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tls.handshake.type -e tls.handshake.version -e x509sat.commonName -e x509sat.organizationName -e x509ce.dNSName -e x509af.validity.notBefore -e x509af.validity.notAfter "port 443"
+
+# HTTPS Application Data Flow (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e tls.record.content_type -e tls.record.length -e tcp.len "port 443"
 ```
 
 ---
 
 ## SMB (Port 445)
 
-### tcpdump
-```bash
-# Capture SMB traffic
-tcpdump -tttt -n -s 0 port 445 -w smb_traffic.pcap
-```
-
-### tshark
+### tshark (File Analysis)
 ```bash
 # SMB Commands and File Operations
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smb2.cmd -e smb2.filename -e smb2.response.in -e smb2.nt_status -e smb2.session_id -e smb2.tree_id -r pcap_file port 445
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smb2.cmd -e smb2.filename -e smb2.response.in -e smb2.nt_status -e smb2.session_id -e smb2.tree_id -r pcap_file "tcp.port == 445"
 
 # SMB Authentication and Sessions
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smb2.cmd -e smb2.session_id -e smb2.security_blob -e ntlmssp.auth.username -e ntlmssp.auth.domain -r pcap_file port 445 and smb2.cmd==1
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smb2.cmd -e smb2.session_id -e smb2.security_blob -e ntlmssp.auth.username -e ntlmssp.auth.domain -r pcap_file "tcp.port == 445 and smb2.cmd == 1"
+```
+
+### tshark (Live Capture)
+```bash
+# SMB Commands and File Operations (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smb2.cmd -e smb2.filename -e smb2.response.in -e smb2.nt_status -e smb2.session_id -e smb2.tree_id "port 445"
+
+# SMB Authentication and Sessions (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e smb2.cmd -e smb2.session_id -e smb2.security_blob -e ntlmssp.auth.username -e ntlmssp.auth.domain "port 445"
 ```
 
 ---
 
 ## MySQL (Port 3306)
 
-### tcpdump
-```bash
-# Capture MySQL traffic
-tcpdump -tttt -n -s 0 port 3306 -w mysql_traffic.pcap
-```
-
-### tshark
+### tshark (File Analysis)
 ```bash
 # MySQL Login and Commands
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e mysql.command -e mysql.query -e mysql.user -e mysql.schema -e mysql.affected_rows -e mysql.insert_id -r pcap_file port 3306
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e mysql.command -e mysql.query -e mysql.user -e mysql.schema -e mysql.affected_rows -e mysql.insert_id -r pcap_file "tcp.port == 3306"
 
 # MySQL Response Data
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e mysql.num_fields -e mysql.num_rows -e mysql.eof -e mysql.error_code -e mysql.error_message -r pcap_file port 3306
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e mysql.num_fields -e mysql.num_rows -e mysql.eof -e mysql.error_code -e mysql.error_message -r pcap_file "tcp.port == 3306"
+```
+
+### tshark (Live Capture)
+```bash
+# MySQL Login and Commands (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e mysql.command -e mysql.query -e mysql.user -e mysql.schema -e mysql.affected_rows -e mysql.insert_id "port 3306"
+
+# MySQL Response Data (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e mysql.num_fields -e mysql.num_rows -e mysql.eof -e mysql.error_code -e mysql.error_message "port 3306"
 ```
 
 ---
 
 ## RDP (Port 3389)
 
-### tcpdump
-```bash
-# Capture RDP traffic
-tcpdump -tttt -n -s 0 port 3389 -w rdp_traffic.pcap
-```
-
-### tshark
+### tshark (File Analysis)
 ```bash
 # RDP Connection and Authentication
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e rdp.type -e rdp.length -e x224.type -e mcs.type -e rdp.negReq.type -e rdp.negRsp.type -r pcap_file port 3389
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e rdp.type -e rdp.length -e x224.type -e mcs.type -e rdp.negReq.type -e rdp.negRsp.type -r pcap_file "tcp.port == 3389"
 
 # RDP Virtual Channel Data
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e rdp.type -e rdp.shareControlHeader.type -e rdp.channelId -e rdp.length -r pcap_file port 3389 and rdp.shareControlHeader
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e rdp.type -e rdp.shareControlHeader.type -e rdp.channelId -e rdp.length -r pcap_file "tcp.port == 3389 and rdp.shareControlHeader"
+```
+
+### tshark (Live Capture)
+```bash
+# RDP Connection and Authentication (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e rdp.type -e rdp.length -e x224.type -e mcs.type -e rdp.negReq.type -e rdp.negRsp.type "port 3389"
+
+# RDP Virtual Channel Data (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e rdp.type -e rdp.shareControlHeader.type -e rdp.channelId -e rdp.length "port 3389"
 ```
 
 ---
 
 ## QUIC (Port 443 UDP)
 
-### tcpdump
-```bash
-# Capture QUIC traffic
-tcpdump -tttt -n -s 0 udp port 443 -w quic_traffic.pcap
-```
-
-### tshark
+### tshark (File Analysis)
 ```bash
 # QUIC Connection Details
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e quic.connection.number -e quic.packet.packet_number -e quic.frame.type -e quic.tls.handshake.type -r pcap_file udp port 443 and quic
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e quic.connection.number -e quic.packet.packet_number -e quic.frame.type -e quic.tls.handshake.type -r pcap_file "udp.port == 443 and quic"
 
 # QUIC HTTP/3 Data
-tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e quic.connection.number -e http3.headers.name -e http3.headers.value -e http3.data.length -r pcap_file udp port 443 and http3
+tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e quic.connection.number -e http3.headers.name -e http3.headers.value -e http3.data.length -r pcap_file "udp.port == 443 and http3"
+```
+
+### tshark (Live Capture)
+```bash
+# QUIC Connection Details (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e quic.connection.number -e quic.packet.packet_number -e quic.frame.type -e quic.tls.handshake.type "udp port 443 and quic"
+
+# QUIC HTTP/3 Data (Live)
+tshark -i interface -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e quic.connection.number -e http3.headers.name -e http3.headers.value -e http3.data.length "udp port 443 and http3"
 ```
 
 ---
 
-## File Extraction
+## Basic Analysis Commands (Corrected)
 
-### Extract Files from HTTP
-```bash
-# Create extraction directory
-mkdir -p Extracted
-
-# Extract HTTP files
-tshark -r pcap_file --export-objects http,Extracted/ -q
-
-# Extract files with metadata
-tshark -r pcap_file -T fields -e frame.time_epoch -e ip.src -e ip.dst -e http.request.uri -e http.content_type -e http.content_length --export-objects http,Extracted/ > Extracted/http_files_metadata.csv
-```
-
-### Extract Files from SMB
-```bash
-# Extract SMB files
-tshark -r pcap_file --export-objects smb,Extracted/ -q
-
-# Extract files with metadata
-tshark -r pcap_file -T fields -e frame.time_epoch -e ip.src -e ip.dst -e smb2.filename -e smb2.cmd --export-objects smb,Extracted/ > Extracted/smb_files_metadata.csv
-```
-
-### Extract Files from FTP
-```bash
-# Extract FTP files
-tshark -r pcap_file --export-objects ftp-data,Extracted/ -q
-```
-
----
-
-## Output Sorting and Analysis
-
-### Sort by Timestamp
-```bash
-# Sort any CSV output by timestamp
-sort -t, -k1 -n output_file.csv > sorted_output.csv
-
-# Combine multiple protocol outputs and sort
-cat *_output.csv | sort -t, -k1 -n > complete_timeline.csv
-```
-
-### Basic Analysis Commands
+### tshark (File Analysis)
 ```bash
 # Count connections per protocol
 tshark -r pcap_file -T fields -e tcp.dstport -e udp.dstport | sort | uniq -c | sort -nr
@@ -322,11 +288,19 @@ tshark -r pcap_file -T fields -e frame.time_epoch -e ip.src -e ip.dst -e tcp.dst
 
 ---
 
-## Usage Notes
+## Key Corrections Made
 
-1. **Timestamp Format**: All commands use `-t ad` for absolute date/time with milliseconds
-2. **Field Extraction**: Use `-T fields` with `-E header=y` for CSV output with headers
-3. **File Naming**: Save outputs with descriptive names including timestamp: `protocol_YYYYMMDD_HHMMSS.csv`
-4. **Memory Considerations**: For large captures, consider using capture filters or splitting analysis by time ranges
-5. **Sorting**: Always sort timestamp-based outputs to reconstruct event sequences accurately
+1. **Display Filter Syntax**: Changed from capture filter syntax (`port 53`) to display filter syntax (`tcp.port == 53`, `udp.port == 53`, `dns`)
+2. **Protocol-Specific Filters**: Used appropriate protocol filters (`http`, `dns`, `tls`) instead of port-only filters where applicable
+3. **Logical Operators**: Changed `and` to proper display filter syntax where needed
+4. **Comparison Operators**: Used `==` for exact matches in display filters
+5. **Separated Live vs File**: Provided both live capture commands (using capture filters) and file analysis commands (using display filters)
+6. **Windows Compatibility**: Added note about using `/t` instead of `\t` on Windows systems
 
+## Usage Notes for TShark 4.4.9
+
+- **File Analysis (`-r`)**: Always use display filter syntax
+- **Live Capture (`-i`)**: Use capture filter syntax  
+- **Windows Systems**: Replace `-E separator=\t` with `-E separator=/t`
+- **Complex Filters**: Use parentheses for proper logical grouping
+- **Protocol Detection**: Use protocol names (`dns`, `http`, `tls`) when available instead of port numbers for better accuracy
