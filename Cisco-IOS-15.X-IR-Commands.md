@@ -12,6 +12,7 @@ From an IR perspective routers and switches "push packets". IR teams need to be 
 * Syslog: show logging shows destinations and current log status.
 
 # Command Set
+Many of the commands listed here need to be run at priv level 15. Some will work, but if you are getting syntax errors, check your priv level.
 
 Important notes: Some debug commands are commented out as they generate significant output. Use ```terminal length 0``` before running commands if you want to capture full output. The ```show tech-support``` command provides comprehensive system information. Consider saving output to flash memory for offline analysis, and then retrieving it from the device. 
 
@@ -65,7 +66,6 @@ show mpls ldp discovery
 show tunnel protection
 show ip nhrp
 show crypto map
-show vpn-sessiondb summary
 
 ! 4. ENABLED SERVICES
 ! -------------------
@@ -87,7 +87,6 @@ show ip ssh
 show line vty
 show users
 show tcp brief all
-show udp brief
 
 ! Service-specific checks
 show ip domain-lookup
