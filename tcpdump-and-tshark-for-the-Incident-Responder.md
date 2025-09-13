@@ -116,12 +116,19 @@ tcpdump -tttt -n -s 0 port 53 -w dns_traffic.pcap
 ```
 
 ### tshark
+
+The first example has tshark reading from a file. The seond assumes that tshark is reading from interface 9.
+
 ```bash
 # DNS Queries and Responses
 tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.qry.type -e dns.resp.name -e dns.a -e dns.aaaa -e dns.cname -e dns.flags.response -r pcap_file "port 53"
 
+tshark -i 9 -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.qry.type -e dns.resp.name -e dns.a -e dns.aaaa -e dns.cname -e dns.flags.response "port 53"
+
 # DNS Transaction Summary
 tshark -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.count.queries -e dns.count.answers -e dns.flags.rcode -r pcap_file port 53
+
+tshark -i 9 -t ad -T fields -E header=y -E separator=\t -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.count.queries -e dns.count.answers -e dns.flags.rcode "port 53"
 ```
 
 ---
