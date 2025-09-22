@@ -24,6 +24,7 @@ Thhere are a wide variety of utility oriented scripts.
 1. [set-win-ad-audit-cis.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/set-win-ad-audit-cis.ps1) can be used to configure Windows auditing in accordance with the CIS 2019 bench mark (plus, added detailed tracking for the 4688 event!)
 2. [posh_clock.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/posh_clock.ps1) creates a very large clock in a PowerShell prompt. Has some code to change the digits colors on the hour and the last five minutes in the hour. 
 3. [get-sysinternals.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/get-sysinternals.ps1) downloads Microsofts Sysinternals tools into C:\Sysinternals from the stable URL and cleans up after itself. 
+4. [install_nsm_tools.sh]()
 
 Scripts for Active Directory.
 1. [check-ads-for-compromise.ps1](https://github.com/DonMVB/BTHbIR/blob/main/AD%20Analysis/check-ads-for-compromise.ps1) can be used to searched for a variety of indicators on an AD DC. Note - this cript produces numerous output files in C:\IR\HOST-NAME using the date stamp format advised by BTHb. Many of the event log checks stop at 15 or 20 events. Best bet - spend some time w/ the code, pull out parts to do some more in depht collection.
@@ -45,3 +46,5 @@ For memory analysis with Volatility 3, there are two utility scripts
 
 For Sysmon, there are several scripts forthcoming.
 1. There is an XML [configuration file](https://github.com/DonMVB/BTHbIR/blob/main/Utilties/swift-with-net.xml ) which has Event ID 3 (network traffic) events enabled. This is a copy of the Swift on Security XML config, but w/ the extra spice of Event ID 3 enabled. 
+
+This code and repository are copyright 2025 by Don Murdoch.
