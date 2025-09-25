@@ -13,6 +13,7 @@ For examining Windows systems there are several scripts.
 2. [get-process-owner-cmdline.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Processes%20/get-process-owner-cmdline.ps1) gets the current list of processes and the owner. 
 3. [get-service-summary.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Processes%20/get-service-summary.ps1)  gets a services summary, a little better than the SC command. 
 4. [get-wmi-info.ps1](https://github.com/DonMVB/BTHbIR/blob/main/Processes%20/get-wmi-info.ps1) can be used to gather quite a bit of WMI data.
+5. [get-files-by-date.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-files-by-date.ps1) for locating files by create/modification time in a particular drive letter and path (make sure to update the variables at the top).
 
 Windows System State 
 1. [get-installed-apps-registry.ps1](https://github.com/DonMVB/BTHbIR/blob/main/System_State/get-installed-apps-registry.ps1) will pull out installed applications based on the system registry using multiple keys. 
