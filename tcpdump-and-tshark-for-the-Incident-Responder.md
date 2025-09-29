@@ -103,7 +103,7 @@ tshark -i interface -t ad -T fields -E header=y -E separator=, -e frame.time_epo
 # DNS Queries and Responses
 Get source records
 
-\tshark.exe" -r <capture file> -Y "dns.qry.type == 65 || dns.resp.type == 65"
+tshark.exe" -r <capture file> -Y "dns.qry.type == 65 || dns.resp.type == 65"
 
 tshark -t ad -T fields -E header=y -E separator=, -e frame.time_epoch -e ip.src -e ip.dst -e dns.id -e dns.qry.name -e dns.qry.type -e dns.resp.name -e dns.a -e dns.aaaa -e dns.cname -e dns.flags.response -r pcap_file "dns"
 
